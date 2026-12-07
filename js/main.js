@@ -29,6 +29,21 @@
     btn.setAttribute('aria-expanded', String(open));
   }));
 
+  // Koraci: linija se puni pri skrolu, brojevi se pale redom
+  const steps = $('.steps');
+  const stepEls = steps ? $$('.step', steps) : [];
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const updateSteps = () => {
+    if (!steps) return;
+    const r = steps.getBoundingClientRect();
+    const start = window.innerHeight * 0.85, end = window.innerHeight * 0.4;
+    const p = reduce ? 1 : Math.max(0, Math.min(1, (start - r.top) / (start - end + r.height * 0.5)));
+    steps.style.setProperty('--p', p);
+    stepEls.forEach((s, i) => s.classList.toggle('on', p >= i / stepEls.length + 0.02));
+  };
+  window.addEventListener('scroll', () => requestAnimationFrame(updateSteps), { passive: true });
+  window.addEventListener('resize', updateSteps); updateSteps();
+
   // Pojavljivanje sekcija pri skrolu
   const io = new IntersectionObserver(entries => entries.forEach(en => {
     if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
